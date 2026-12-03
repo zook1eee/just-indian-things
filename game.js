@@ -13,6 +13,7 @@ const ui = {
   controlsScreen: document.getElementById('controlsScreen'),
   startBtn: document.getElementById('startBtn'),
   restartBtn: document.getElementById('restartBtn'),
+  gameOverHomeBtn: document.getElementById('gameOverHomeBtn'),
   pauseBtn: document.getElementById('pauseBtn'),
   resumeBtn: document.getElementById('resumeBtn'),
   pauseRestartBtn: document.getElementById('pauseRestartBtn'),
@@ -658,6 +659,7 @@ window.addEventListener('keydown', (e) => {
 
 ui.startBtn.addEventListener('click', startIntro);
 ui.restartBtn.addEventListener('click', beginRun);
+ui.gameOverHomeBtn.addEventListener('click', goHome);
 ui.pauseBtn.addEventListener('click', pauseGame);
 ui.resumeBtn.addEventListener('click', resumeGame);
 ui.pauseRestartBtn.addEventListener('click', beginRun);
