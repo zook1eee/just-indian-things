@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Just Indian Things</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-left">
+        <div class="brand">JUST INDIAN <span>THINGS</span></div>
+        <div class="subhud">Dodge through Mumbai. Don't let the cop catch you.</div>
+      </div>
+      <div class="hud-right">
+        <div class="stat"><span class="label">Score</span><span id="score">0</span></div>
+        <div class="stat"><span class="label">Coins</span><span id="coins">0</span></div>
+        <div class="stat"><span class="label">Distance</span><span id="distance">0 m</span></div>
+      </div>
+    </div>
+
+    <div class="chase-meter" id="chaseMeterWrap">
+      <div class="chase-labels">
+        <span>Cop Distance</span>
+        <span id="chaseText">Safe</span>
+      </div>
+      <div class="meter-track"><div class="meter-fill" id="chaseFill"></div></div>
+    </div>
+
+    <div class="overlay show" id="startScreen">
+      <div class="panel">
+        <div class="eyebrow">A Mumbai Street Chase</div>
+        <h1>Just Indian Things</h1>
+        <p class="lead">A cheeky comic chase through Mumbai streets. You get caught in an embarrassing roadside moment, a khaki cop blows his whistle, and the run begins! Dodge cows, auto rickshaws, and cars.</p>
+        <div class="controls">
+          <div class="control"><kbd>A</kbd>/<kbd>&larr;</kbd><span>Left lane</span></div>
+          <div class="control"><kbd>D</kbd>/<kbd>&rarr;</kbd><span>Right lane</span></div>
+          <div class="control"><kbd>W</kbd>/<kbd>&uarr;</kbd>/<kbd>Space</kbd><span>Jump</span></div>
+          <div class="control"><kbd>S</kbd>/<kbd>&darr;</kbd><span>Slide / duck</span></div>
+        </div>
+        <p class="mobile-hint">On mobile: swipe left/right to change lanes, swipe up to jump, swipe down to slide.</p>
+        <button id="startBtn" class="btn">Start Running</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="gameOverScreen">
+      <div class="panel">
+        <div class="eyebrow" id="gameOverReason">Caught!</div>
+        <h2>Game Over</h2>
+        <div class="results">
+          <div class="result"><span>Score</span><strong id="finalScore">0</strong></div>
+          <div class="result"><span>Coins</span><strong id="finalCoins">0</strong></div>
+          <div class="result"><span>Distance</span><strong id="finalDistance">0 m</strong></div>
+        </div>
+        <button id="restartBtn" class="btn">Run Again</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
