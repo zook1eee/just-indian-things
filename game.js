@@ -34,7 +34,7 @@ const SEGMENT_COUNT = 14;
 const MAX_CHASE = 100;
 
 const state = {
-  mode: 'start', // start | playing | paused | gameover
+  mode: 'home', // home | intro | playing | paused | gameover
   score: 0,
   coins: 0,
   distance: 0,
@@ -51,6 +51,8 @@ const state = {
   elapsed: 0,
   invulnerable: 0,
   hitCooldown: 0,
+  introTimer: 0,
+  introPhase: 0,
 };
 
 const clock = new THREE.Clock();
@@ -111,6 +113,101 @@ scene.add(player);
 const cop = createCop();
 cop.position.set(LANES[1], 0, 7.2);
 scene.add(cop);
+
+const homeScene = new THREE.Group();
+scene.add(homeScene);
+let homeBuilt = false;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+}
+
+function playWhistle(type = 'player') {
+  ensureAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const seq = type === 'cop' ? [880, 1174, 988, 1318] : [660, 784, 880];
+  seq.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now + i * 0.12);
+    gain.gain.setValueAtTime(0.0001, now + i * 0.12);
+    gain.gain.exponentialRampToValueAtTime(type === 'cop' ? 0.08 : 0.04, now + i * 0.12 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.11);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(now + i * 0.12);
+    osc.stop(now + i * 0.12 + 0.12);
+  });
+}
+
+function buildHomeScene() {
+  if (homeBuilt) return;
+  homeBuilt = true;
+  const road = box(20, 0.2, 16, roadMat);
+  road.position.set(0, -0.22, 0);
+  road.receiveShadow = true;
+  homeScene.add(road);
+  const ground = box(30, 0.4, 20, groundMat);
+  ground.position.set(0, -0.45, 0);
+  ground.receiveShadow = true;
+  homeScene.add(ground);
+  const wall = box(8, 2.8, 0.5, new THREE.MeshLambertMaterial({ color: 0xb9a27d }));
+  wall.position.set(0, 1.15, -1.8);
+  homeScene.add(wall);
+  const wallTrim = box(8.2, 0.2, 0.6, new THREE.MeshLambertMaterial({ color: 0x8f7a58 }));
+  wallTrim.position.set(0, 2.55, -1.8);
+  homeScene.add(wallTrim);
+  const sign = box(1.4, 0.7, 0.08, accentMats.blue);
+  sign.position.set(2.2, 1.9, -1.52);
+  homeScene.add(sign);
+  const puddle = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), new THREE.MeshBasicMaterial({ color: 0x6fa8dc, transparent: true, opacity: 0.45 }));
+  puddle.rotation.x = -Math.PI / 2;
+  puddle.position.set(0.35, -0.1, -0.65);
+  homeScene.add(puddle);
+  const pole = cyl(0.06, 0.06, 3, 8, accentMats.black);
+  pole.position.set(-3.8, 1.25, -0.8);
+  const board = box(1.1, 0.5, 0.08, accentMats.yellow);
+  board.position.set(-3.8, 2.85, -0.8);
+  homeScene.add(pole, board);
+}
+
+function setHomePose() {
+  buildHomeScene();
+  homeScene.visible = true;
+  world.visible = false;
+  ui.chaseMeterWrap = ui.chaseMeterWrap || document.getElementById('chaseMeterWrap');
+  document.getElementById('chaseMeterWrap').style.display = 'none';
+  document.getElementById('hud').style.display = 'none';
+  player.visible = true;
+  cop.visible = true;
+  player.position.set(0, 0, -0.2);
+  player.rotation.set(0, Math.PI, 0);
+  player.scale.set(1, 1, 1);
+  cop.position.set(6, 0, 2.8);
+  cop.rotation.set(0, -Math.PI / 2, 0);
+  const p = player.userData.parts;
+  p.torso.rotation.x = 0.25;
+  p.legL.rotation.x = 0.05;
+  p.legR.rotation.x = -0.15;
+  p.armL.rotation.x = -0.2;
+  p.armR.rotation.x = -0.2;
+  const c = cop.userData.parts;
+  c.legL.rotation.x = 0; c.legR.rotation.x = 0; c.armL.rotation.x = 0; c.armR.rotation.x = 0;
+}
+
+function setPlayPose() {
+  homeScene.visible = false;
+  world.visible = true;
+  document.getElementById('chaseMeterWrap').style.display = '';
+  document.getElementById('hud').style.display = '';
+  player.rotation.set(0, 0, 0);
+  cop.rotation.set(0, 0, 0);
+  const p = player.userData.parts;
+  p.torso.rotation.x = 0;
+}
 
 const segments = [];
 const obstacles = [];
@@ -402,7 +499,10 @@ function resetGame() {
   state.spawnZ = -40;
   player.position.set(LANES[1], 0, 2.5);
   player.rotation.set(0, 0, 0);
+  player.scale.set(1, 1, 1);
   cop.position.set(LANES[1], 0, 7.2);
+  cop.rotation.set(0, 0, 0);
+  setPlayPose();
   initTrack();
   updateHUD();
 }
@@ -450,13 +550,23 @@ function showToast(text, ms = 1400) {
   showToast._t = setTimeout(() => ui.toast.classList.remove('show'), ms);
 }
 
-function startGame() {
+function beginRun() {
   resetGame();
   state.mode = 'playing';
   ui.startScreen.classList.remove('show');
   ui.gameOverScreen.classList.remove('show');
   ui.pauseScreen.classList.remove('show');
   showToast('Whistle! The cop spotted you - run!');
+}
+
+function startIntro() {
+  if (state.mode !== 'home') return;
+  ensureAudio();
+  state.mode = 'intro';
+  state.introTimer = 0;
+  state.introPhase = 0;
+  ui.startScreen.classList.remove('show');
+  showToast('The cop noticed...', 1200);
 }
 
 function pauseGame() {
@@ -523,20 +633,20 @@ function slide() {
 window.addEventListener('keydown', (e) => {
   if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','d','w','s','A','D','W','S'].includes(e.key)) e.preventDefault();
   if (e.key === 'Escape') { e.preventDefault(); togglePause(); return; }
-  if (state.mode === 'start' && (e.key === 'Enter' || e.key === ' ')) { startGame(); return; }
-  if (state.mode === 'gameover' && (e.key === 'Enter' || e.key === ' ')) { startGame(); return; }
-  if (state.mode === 'paused') return;
+  if (state.mode === 'home' && (e.key === 'Enter' || e.key === ' ')) { startIntro(); return; }
+  if (state.mode === 'gameover' && (e.key === 'Enter' || e.key === ' ')) { beginRun(); return; }
+  if (state.mode === 'paused' || state.mode === 'intro' || state.mode === 'home') return;
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLane(-1);
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveLane(1);
   if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') jump();
   if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') slide();
 });
 
-ui.startBtn.addEventListener('click', startGame);
-ui.restartBtn.addEventListener('click', startGame);
+ui.startBtn.addEventListener('click', startIntro);
+ui.restartBtn.addEventListener('click', beginRun);
 ui.pauseBtn.addEventListener('click', pauseGame);
 ui.resumeBtn.addEventListener('click', resumeGame);
-ui.pauseRestartBtn.addEventListener('click', startGame);
+ui.pauseRestartBtn.addEventListener('click', beginRun);
 
 // Touch swipe controls
 let touchStart = null;
@@ -690,13 +800,68 @@ function update(dt) {
 }
 
 function updateCamera(dt) {
-  const camTarget = new THREE.Vector3(player.position.x * 0.35, 4.8 + state.y * 0.25, 8.8);
+  let camTarget, look;
+  if (state.mode === 'home' || state.mode === 'intro') {
+    camTarget = new THREE.Vector3(-2.8, 2.2, 6.2);
+    look = new THREE.Vector3(0.6, 1.2, 0.5);
+  } else {
+    camTarget = new THREE.Vector3(player.position.x * 0.35, 4.8 + state.y * 0.25, 8.8);
+    look = new THREE.Vector3(player.position.x * 0.45, 1.4 + state.y * 0.2, -8);
+  }
   camera.position.lerp(camTarget, 1 - Math.pow(0.001, dt));
-  const look = new THREE.Vector3(player.position.x * 0.45, 1.4 + state.y * 0.2, -8);
   camera.lookAt(look);
   sun.position.set(player.position.x + 8, 18, 10);
   sun.target.position.set(player.position.x, 0, -10);
   sun.target.updateMatrixWorld();
+}
+
+function animateHome(dt, t) {
+  setHomePose();
+  // casual pee/whistle idle: small body bob, head tilt, occasional whistle tone handled by timer
+  player.position.y = Math.sin(t * 1.8) * 0.02;
+  const p = player.userData.parts;
+  p.torso.rotation.x = 0.22 + Math.sin(t * 1.4) * 0.03;
+  p.head.rotation.y = Math.sin(t * 0.8) * 0.15;
+  p.armL.rotation.x = -0.15;
+  p.armR.rotation.x = -0.15;
+  cop.position.x = 6 + Math.sin(t * 0.5) * 0.2;
+  cop.position.z = 2.8;
+  const c = cop.userData.parts;
+  c.legL.rotation.x = 0; c.legR.rotation.x = 0;
+  c.armR.rotation.x = Math.sin(t * 1.2) * 0.05;
+}
+
+function animateIntro(dt, t) {
+  setHomePose();
+  state.introTimer += dt;
+  const p = player.userData.parts;
+  const c = cop.userData.parts;
+  // Phase 0: cop spots player and whistles
+  if (state.introPhase === 0) {
+    cop.position.x += (3.2 - cop.position.x) * Math.min(1, dt * 2.5);
+    cop.rotation.y = -Math.PI / 2;
+    c.armR.rotation.x = -0.8 + Math.sin(t * 10) * 0.2;
+    player.position.y = Math.sin(t * 2) * 0.02;
+    if (state.introTimer > 0.2 && !state._introWhistled) { playWhistle('cop'); state._introWhistled = true; }
+    if (state.introTimer > 1.2) { state.introPhase = 1; state.introTimer = 0; showToast('Run!', 900); }
+  } else if (state.introPhase === 1) {
+    // player turns and starts running off
+    player.rotation.y += (0 - player.rotation.y) * Math.min(1, dt * 6);
+    p.torso.rotation.x += (0 - p.torso.rotation.x) * Math.min(1, dt * 6);
+    player.position.z += dt * 7;
+    player.position.x += (LANES[1] - player.position.x) * Math.min(1, dt * 3);
+    const swing = Math.sin(t * 14) * 0.8;
+    p.legL.rotation.x = swing; p.legR.rotation.x = -swing;
+    p.armL.rotation.x = -swing; p.armR.rotation.x = swing;
+    cop.position.x += (1.8 - cop.position.x) * Math.min(1, dt * 3);
+    cop.position.z += dt * 6.5;
+    const cs = Math.sin(t * 13) * 0.7;
+    c.legL.rotation.x = cs; c.legR.rotation.x = -cs; c.armL.rotation.x = -cs; c.armR.rotation.x = cs;
+    if (state.introTimer > 1.0) {
+      state._introWhistled = false;
+      beginRun();
+    }
+  }
 }
 
 function frame() {
@@ -709,6 +874,10 @@ function frame() {
     update(dt);
   } else if (state.mode === 'paused') {
     // keep camera stable while paused
+  } else if (state.mode === 'home') {
+    animateHome(dt, t);
+  } else if (state.mode === 'intro') {
+    animateIntro(dt, t);
   } else {
     // idle animation
     player.position.y = Math.sin(t * 2) * 0.03;
@@ -727,5 +896,10 @@ window.addEventListener('resize', () => {
 });
 
 resetGame();
+setHomePose();
+state.mode = 'home';
+ui.startScreen.classList.add('show');
+ui.pauseScreen.classList.remove('show');
+ui.gameOverScreen.classList.remove('show');
 updateHUD();
 frame();
