@@ -83,14 +83,25 @@ kbd {
 }
 .btn-secondary:hover { background: rgba(255,255,255,0.14); filter: none; }
 .pause-actions { display: flex; gap: 12px; justify-content: center; margin: 24px 0 12px; flex-wrap: wrap; }
-.home-panel { position: relative; padding-top: 52px; }
-.info-btn {
-  position: absolute; top: 16px; right: 16px; appearance: none; cursor: pointer;
-  font: inherit; font-size: 13px; font-weight: 700; color: #fff;
-  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
-  padding: 8px 12px; border-radius: 10px;
+.home-overlay {
+  background: transparent;
+  padding: 0;
+  display: block;
 }
-.info-btn:hover { background: rgba(255,255,255,0.14); }
+.home-overlay.show { opacity: 1; pointer-events: none; }
+.home-overlay .home-topbar,
+.home-overlay .home-bottom,
+.home-overlay button { pointer-events: auto; }
+.home-topbar {
+  position: absolute; top: 0; left: 0; right: 0; padding: 20px 24px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.45), rgba(0,0,0,0));
+}
+.home-bottom {
+  position: absolute; left: 0; right: 0; bottom: 48px;
+  display: flex; justify-content: center; padding: 0 24px;
+}
+.btn-play { min-width: 180px; font-size: 18px; padding: 16px 28px; }
 .hud-btn {
   pointer-events: auto; appearance: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 13px;
   padding: 10px 14px; border-radius: 12px; color: #fff; background: rgba(10,15,30,0.5);
