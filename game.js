@@ -16,6 +16,7 @@ const ui = {
   pauseBtn: document.getElementById('pauseBtn'),
   resumeBtn: document.getElementById('resumeBtn'),
   pauseRestartBtn: document.getElementById('pauseRestartBtn'),
+  pauseHomeBtn: document.getElementById('pauseHomeBtn'),
   controlsBtn: document.getElementById('controlsBtn'),
   controlsCloseBtn: document.getElementById('controlsCloseBtn'),
   finalScore: document.getElementById('finalScore'),
@@ -562,6 +563,16 @@ function beginRun() {
   showToast('Whistle! The cop spotted you - run!');
 }
 
+function goHome() {
+  resetGame();
+  setHomePose();
+  state.mode = 'home';
+  ui.startScreen.classList.add('show');
+  ui.pauseScreen.classList.remove('show');
+  ui.gameOverScreen.classList.remove('show');
+  ui.controlsScreen.classList.remove('show');
+}
+
 function startIntro() {
   if (state.mode !== 'home') return;
   ensureAudio();
@@ -650,6 +661,7 @@ ui.restartBtn.addEventListener('click', beginRun);
 ui.pauseBtn.addEventListener('click', pauseGame);
 ui.resumeBtn.addEventListener('click', resumeGame);
 ui.pauseRestartBtn.addEventListener('click', beginRun);
+ui.pauseHomeBtn.addEventListener('click', goHome);
 ui.controlsBtn.addEventListener('click', () => { ui.controlsScreen.classList.add('show'); });
 ui.controlsCloseBtn.addEventListener('click', () => { ui.controlsScreen.classList.remove('show'); });
 
