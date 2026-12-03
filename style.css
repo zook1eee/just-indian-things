@@ -77,6 +77,18 @@ kbd {
 }
 .btn:hover { filter: brightness(1.03); }
 .btn:active { transform: translateY(1px) scale(0.995); }
+.btn-secondary {
+  color: #fff; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: none;
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.14); filter: none; }
+.pause-actions { display: flex; gap: 12px; justify-content: center; margin: 24px 0 12px; flex-wrap: wrap; }
+.hud-btn {
+  pointer-events: auto; appearance: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 13px;
+  padding: 10px 14px; border-radius: 12px; color: #fff; background: rgba(10,15,30,0.5);
+  border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(8px);
+}
+.hud-btn:hover { background: rgba(255,255,255,0.12); }
 
 .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0; }
 .result { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); padding: 14px; border-radius: 14px; }

@@ -9,8 +9,12 @@ const ui = {
   chaseText: document.getElementById('chaseText'),
   startScreen: document.getElementById('startScreen'),
   gameOverScreen: document.getElementById('gameOverScreen'),
+  pauseScreen: document.getElementById('pauseScreen'),
   startBtn: document.getElementById('startBtn'),
   restartBtn: document.getElementById('restartBtn'),
+  pauseBtn: document.getElementById('pauseBtn'),
+  resumeBtn: document.getElementById('resumeBtn'),
+  pauseRestartBtn: document.getElementById('pauseRestartBtn'),
   finalScore: document.getElementById('finalScore'),
   finalCoins: document.getElementById('finalCoins'),
   finalDistance: document.getElementById('finalDistance'),
@@ -30,7 +34,7 @@ const SEGMENT_COUNT = 14;
 const MAX_CHASE = 100;
 
 const state = {
-  mode: 'start', // start | playing | gameover
+  mode: 'start', // start | playing | paused | gameover
   score: 0,
   coins: 0,
   distance: 0,
@@ -451,11 +455,31 @@ function startGame() {
   state.mode = 'playing';
   ui.startScreen.classList.remove('show');
   ui.gameOverScreen.classList.remove('show');
+  ui.pauseScreen.classList.remove('show');
   showToast('Whistle! The cop spotted you - run!');
+}
+
+function pauseGame() {
+  if (state.mode !== 'playing') return;
+  state.mode = 'paused';
+  ui.pauseScreen.classList.add('show');
+}
+
+function resumeGame() {
+  if (state.mode !== 'paused') return;
+  state.mode = 'playing';
+  ui.pauseScreen.classList.remove('show');
+  clock.getDelta(); // avoid large dt spike after pause
+}
+
+function togglePause() {
+  if (state.mode === 'playing') pauseGame();
+  else if (state.mode === 'paused') resumeGame();
 }
 
 function gameOver(reason) {
   state.mode = 'gameover';
+  ui.pauseScreen.classList.remove('show');
   ui.finalScore.textContent = Math.floor(state.score).toString();
   ui.finalCoins.textContent = state.coins.toString();
   ui.finalDistance.textContent = Math.floor(state.distance) + ' m';
@@ -498,8 +522,10 @@ function slide() {
 
 window.addEventListener('keydown', (e) => {
   if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','d','w','s','A','D','W','S'].includes(e.key)) e.preventDefault();
+  if (e.key === 'Escape') { e.preventDefault(); togglePause(); return; }
   if (state.mode === 'start' && (e.key === 'Enter' || e.key === ' ')) { startGame(); return; }
   if (state.mode === 'gameover' && (e.key === 'Enter' || e.key === ' ')) { startGame(); return; }
+  if (state.mode === 'paused') return;
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLane(-1);
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveLane(1);
   if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') jump();
@@ -508,6 +534,9 @@ window.addEventListener('keydown', (e) => {
 
 ui.startBtn.addEventListener('click', startGame);
 ui.restartBtn.addEventListener('click', startGame);
+ui.pauseBtn.addEventListener('click', pauseGame);
+ui.resumeBtn.addEventListener('click', resumeGame);
+ui.pauseRestartBtn.addEventListener('click', startGame);
 
 // Touch swipe controls
 let touchStart = null;
@@ -678,6 +707,8 @@ function frame() {
     animatePlayer(dt, t);
     animateCop(dt, t);
     update(dt);
+  } else if (state.mode === 'paused') {
+    // keep camera stable while paused
   } else {
     // idle animation
     player.position.y = Math.sin(t * 2) * 0.03;

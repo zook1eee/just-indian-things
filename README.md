@@ -18,8 +18,8 @@ Then open:
 
 ## Controls
 
-- **Desktop**: `A/D` or `Left/Right` to change lanes, `W/Up/Space` to jump, `S/Down` to slide/duck
-- **Mobile**: Swipe left/right to change lanes, swipe up to jump, swipe down to slide/duck
+- **Desktop**: `A/D` or `Left/Right` to change lanes, `W/Up/Space` to jump, `S/Down` to slide/duck, `Esc` to pause/resume
+- **Mobile**: Swipe left/right to change lanes, swipe up to jump, swipe down to slide/duck, use Pause button
 
 ## Gameplay
 

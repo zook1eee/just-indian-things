@@ -19,6 +19,7 @@
         <div class="stat"><span class="label">Score</span><span id="score">0</span></div>
         <div class="stat"><span class="label">Coins</span><span id="coins">0</span></div>
         <div class="stat"><span class="label">Distance</span><span id="distance">0 m</span></div>
+        <button id="pauseBtn" class="hud-btn" aria-label="Pause game">Pause</button>
       </div>
     </div>
 
@@ -40,9 +41,23 @@
           <div class="control"><kbd>D</kbd>/<kbd>&rarr;</kbd><span>Right lane</span></div>
           <div class="control"><kbd>W</kbd>/<kbd>&uarr;</kbd>/<kbd>Space</kbd><span>Jump</span></div>
           <div class="control"><kbd>S</kbd>/<kbd>&darr;</kbd><span>Slide / duck</span></div>
+          <div class="control"><kbd>Esc</kbd><span>Pause</span></div>
         </div>
-        <p class="mobile-hint">On mobile: swipe left/right to change lanes, swipe up to jump, swipe down to slide.</p>
+        <p class="mobile-hint">On mobile: swipe left/right to change lanes, swipe up to jump, swipe down to slide. Tap pause button to pause.</p>
         <button id="startBtn" class="btn">Start Running</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="pauseScreen">
+      <div class="panel">
+        <div class="eyebrow">Paused</div>
+        <h2>Game Paused</h2>
+        <p class="lead">Take a breather. The cop is still out there.</p>
+        <div class="pause-actions">
+          <button id="resumeBtn" class="btn">Resume</button>
+          <button id="pauseRestartBtn" class="btn btn-secondary">Restart</button>
+        </div>
+        <p class="mobile-hint">Press <kbd>Esc</kbd> to resume.</p>
       </div>
     </div>
 
