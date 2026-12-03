@@ -33,9 +33,18 @@
 
     <div class="overlay show" id="startScreen">
       <div class="panel home-panel">
+        <button id="controlsBtn" class="info-btn" aria-label="Show controls">Controls</button>
         <div class="eyebrow">A Mumbai Street Chase</div>
         <h1>Just Indian Things</h1>
-        <p class="lead">A cheeky Mumbai moment... you're minding your business on a roadside wall, whistling a tune. Press Play - but be careful, a khaki cop is nearby.</p>
+        <p class="lead">A cheeky Mumbai moment... press Play to start the chase.</p>
+        <button id="startBtn" class="btn">Play</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="controlsScreen">
+      <div class="panel">
+        <div class="eyebrow">How to play</div>
+        <h2>Controls</h2>
         <div class="controls">
           <div class="control"><kbd>A</kbd>/<kbd>&larr;</kbd><span>Left lane</span></div>
           <div class="control"><kbd>D</kbd>/<kbd>&rarr;</kbd><span>Right lane</span></div>
@@ -44,7 +53,7 @@
           <div class="control"><kbd>Esc</kbd><span>Pause</span></div>
         </div>
         <p class="mobile-hint">On mobile: swipe to move, jump, slide. Tap pause button to pause.</p>
-        <button id="startBtn" class="btn">Play</button>
+        <button id="controlsCloseBtn" class="btn">Close</button>
       </div>
     </div>
 

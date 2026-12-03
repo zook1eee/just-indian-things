@@ -10,11 +10,14 @@ const ui = {
   startScreen: document.getElementById('startScreen'),
   gameOverScreen: document.getElementById('gameOverScreen'),
   pauseScreen: document.getElementById('pauseScreen'),
+  controlsScreen: document.getElementById('controlsScreen'),
   startBtn: document.getElementById('startBtn'),
   restartBtn: document.getElementById('restartBtn'),
   pauseBtn: document.getElementById('pauseBtn'),
   resumeBtn: document.getElementById('resumeBtn'),
   pauseRestartBtn: document.getElementById('pauseRestartBtn'),
+  controlsBtn: document.getElementById('controlsBtn'),
+  controlsCloseBtn: document.getElementById('controlsCloseBtn'),
   finalScore: document.getElementById('finalScore'),
   finalCoins: document.getElementById('finalCoins'),
   finalDistance: document.getElementById('finalDistance'),
@@ -647,6 +650,8 @@ ui.restartBtn.addEventListener('click', beginRun);
 ui.pauseBtn.addEventListener('click', pauseGame);
 ui.resumeBtn.addEventListener('click', resumeGame);
 ui.pauseRestartBtn.addEventListener('click', beginRun);
+ui.controlsBtn.addEventListener('click', () => { ui.controlsScreen.classList.add('show'); });
+ui.controlsCloseBtn.addEventListener('click', () => { ui.controlsScreen.classList.remove('show'); });
 
 // Touch swipe controls
 let touchStart = null;

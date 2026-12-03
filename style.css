@@ -83,6 +83,14 @@ kbd {
 }
 .btn-secondary:hover { background: rgba(255,255,255,0.14); filter: none; }
 .pause-actions { display: flex; gap: 12px; justify-content: center; margin: 24px 0 12px; flex-wrap: wrap; }
+.home-panel { position: relative; padding-top: 52px; }
+.info-btn {
+  position: absolute; top: 16px; right: 16px; appearance: none; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 700; color: #fff;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+  padding: 8px 12px; border-radius: 10px;
+}
+.info-btn:hover { background: rgba(255,255,255,0.14); }
 .hud-btn {
   pointer-events: auto; appearance: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 13px;
   padding: 10px 14px; border-radius: 12px; color: #fff; background: rgba(10,15,30,0.5);
